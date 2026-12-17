@@ -25,7 +25,7 @@ function obtenerConexion(): PDO
      = ['DB_PORT'] ?? '3306';
        = ['DB_NAME'] ?? 'medstock_db';
      = ['DB_USER'] ?? 'root';
-     = ['DB_PASS'] ?? 'rootroot';
+     = ['DB_PASS'] ?? '';
 
      = "mysql:host={System.Management.Automation.Internal.Host.InternalHost};port={};dbname={};charset=utf8mb4";
 
