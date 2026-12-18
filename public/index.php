@@ -4,6 +4,7 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../app/config.php';
 require_once __DIR__ . '/../app/PacientesController.php';
 require_once __DIR__ . '/../app/ProductosController.php';
+require_once __DIR__ . '/../app/CitasController.php';
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $method = $_SERVER['REQUEST_METHOD'];
@@ -32,9 +33,7 @@ if ($uri === '/api/pacientes') {
         }
 
         http_response_code(405);
-        echo json_encode(array(
-            'error' => 'Metodo no permitido para este endpoint',
-        ));
+        echo json_encode(array('error' => 'Metodo no permitido para este endpoint'));
         exit;
     } catch (Throwable $e) {
         http_response_code(500);
@@ -61,9 +60,7 @@ if ($uri === '/api/productos') {
         }
 
         http_response_code(405);
-        echo json_encode(array(
-            'error' => 'Metodo no permitido para este endpoint',
-        ));
+        echo json_encode(array('error' => 'Metodo no permitido para este endpoint'));
         exit;
     } catch (Throwable $e) {
         http_response_code(500);
@@ -92,14 +89,39 @@ if (preg_match('#^/api/productos/([^/]+)$#', $uri, $coincidencias)) {
         }
 
         http_response_code(405);
-        echo json_encode(array(
-            'error' => 'Metodo no permitido para este endpoint',
-        ));
+        echo json_encode(array('error' => 'Metodo no permitido para este endpoint'));
         exit;
     } catch (Throwable $e) {
         http_response_code(500);
         echo json_encode(array(
             'error' => 'Error en el servidor al procesar el producto',
+            'detalle' => $e->getMessage(),
+        ));
+        exit;
+    }
+}
+
+if ($uri === '/api/citas') {
+    try {
+        $db = obtenerConexion();
+
+        if ($method === 'GET') {
+            CitasController::listar($db);
+            exit;
+        }
+
+        if ($method === 'POST') {
+            CitasController::crear($db);
+            exit;
+        }
+
+        http_response_code(405);
+        echo json_encode(array('error' => 'Metodo no permitido para este endpoint'));
+        exit;
+    } catch (Throwable $e) {
+        http_response_code(500);
+        echo json_encode(array(
+            'error' => 'Error en el servidor al procesar citas',
             'detalle' => $e->getMessage(),
         ));
         exit;
