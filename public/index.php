@@ -8,30 +8,45 @@ $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET' && ($uri === '/health' || $uri === '/api/health')) {
-    echo json_encode([
+    echo json_encode(array(
         'status' => 'ok',
         'service' => 'medstock-api',
         'timestamp' => date('c'),
-    ]);
+    ));
     exit;
 }
 
-if ($method === 'GET' && $uri === '/api/pacientes') {
+if ($uri === '/api/pacientes') {
     try {
         $db = obtenerConexion();
-        PacientesController::listar($db);
+
+        if ($method === 'GET') {
+            PacientesController::listar($db);
+            exit;
+        }
+
+        if ($method === 'POST') {
+            PacientesController::crear($db);
+            exit;
+        }
+
+        http_response_code(405);
+        echo json_encode(array(
+            'error' => 'Metodo no permitido para este endpoint',
+        ));
+        exit;
     } catch (Throwable $e) {
         http_response_code(500);
-        echo json_encode([
-            'error' => 'Error al consultar pacientes',
+        echo json_encode(array(
+            'error' => 'Error en el servidor al procesar pacientes',
             'detalle' => $e->getMessage(),
-        ]);
+        ));
+        exit;
     }
-    exit;
 }
 
 http_response_code(404);
-echo json_encode([
+echo json_encode(array(
     'error' => 'Endpoint no encontrado',
     'path' => $uri,
-]);
+));
