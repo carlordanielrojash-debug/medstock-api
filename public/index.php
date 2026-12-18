@@ -75,6 +75,37 @@ if ($uri === '/api/productos') {
     }
 }
 
+if (preg_match('#^/api/productos/([^/]+)$#', $uri, $coincidencias)) {
+    $idProducto = $coincidencias[1];
+
+    try {
+        $db = obtenerConexion();
+
+        if ($method === 'PUT') {
+            ProductosController::actualizar($db, $idProducto);
+            exit;
+        }
+
+        if ($method === 'DELETE') {
+            ProductosController::eliminar($db, $idProducto);
+            exit;
+        }
+
+        http_response_code(405);
+        echo json_encode(array(
+            'error' => 'Metodo no permitido para este endpoint',
+        ));
+        exit;
+    } catch (Throwable $e) {
+        http_response_code(500);
+        echo json_encode(array(
+            'error' => 'Error en el servidor al procesar el producto',
+            'detalle' => $e->getMessage(),
+        ));
+        exit;
+    }
+}
+
 http_response_code(404);
 echo json_encode(array(
     'error' => 'Endpoint no encontrado',
