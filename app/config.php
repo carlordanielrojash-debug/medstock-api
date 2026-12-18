@@ -1,36 +1,38 @@
 ﻿<?php
 
-function cargarEnv(string ): void
+function cargarEnv($ruta)
 {
-    if (!file_exists()) {
+    if (!file_exists($ruta)) {
         return;
     }
 
-     = file(, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    foreach ( as ) {
-         = trim();
-        if ( === '' || str_starts_with(, '#')) {
+    $lineas = file($ruta, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lineas as $linea) {
+        $linea = trim($linea);
+        if ($linea === '' || strpos($linea, '#') === 0) {
             continue;
         }
-        [, ] = array_pad(explode('=', , 2), 2, '');
-        [trim()] = trim();
+        $partes = explode('=', $linea, 2);
+        $clave = trim($partes[0]);
+        $valor = isset($partes[1]) ? trim($partes[1]) : '';
+        $_ENV[$clave] = $valor;
     }
 }
 
-function obtenerConexion(): PDO
+function obtenerConexion()
 {
     cargarEnv(__DIR__ . '/../.env');
 
-    System.Management.Automation.Internal.Host.InternalHost = ['DB_HOST'] ?? '127.0.0.1';
-     = ['DB_PORT'] ?? '3306';
-       = ['DB_NAME'] ?? 'medstock_db';
-     = ['DB_USER'] ?? 'root';
-     = ['DB_PASS'] ?? '';
+    $host = isset($_ENV['DB_HOST']) ? $_ENV['DB_HOST'] : '127.0.0.1';
+    $port = isset($_ENV['DB_PORT']) ? $_ENV['DB_PORT'] : '3306';
+    $db   = isset($_ENV['DB_NAME']) ? $_ENV['DB_NAME'] : 'medstock_db';
+    $user = isset($_ENV['DB_USER']) ? $_ENV['DB_USER'] : 'root';
+    $pass = isset($_ENV['DB_PASS']) ? $_ENV['DB_PASS'] : '';
 
-     = "mysql:host={System.Management.Automation.Internal.Host.InternalHost};port={};dbname={};charset=utf8mb4";
+    $dsn = "mysql:host={$host};port={$port};dbname={$db};charset=utf8mb4";
 
-    return new PDO(, , , [
+    return new PDO($dsn, $user, $pass, array(
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
+    ));
 }
